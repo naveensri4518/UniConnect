@@ -1,0 +1,56 @@
+# Values come from environment variables. Spring also reads ../.env (see .env.example)
+# when it exists. Real environment variables take precedence over that file.
+spring:
+  config:
+    import: "optional:file:../.env[.properties]"
+  application:
+    name: uniconnect-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/uniconnect_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" creates and extends tables for local development. Replace with Flyway before production.
+      ddl-auto: ${DDL_AUTO:update}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  seed:
+    # Creates two demo students with a public password. Set to false on any real deployment.
+    demo-students: ${SEED_DEMO_STUDENTS:true}
+  demo:
+    # Lets a student mark their own appointment completed and skip the 24-hour wait, for live demos.
+    # Set to false on any real deployment. The endpoints then answer 404.
+    controls-enabled: ${DEMO_CONTROLS_ENABLED:true}
+  support:
+    # Shown to students whose case is escalated. Leave blank until you have a verified number.
+    on-call-counselor-phone: ${ONCALL_COUNSELOR_PHONE:}
+    # Shown when a student's case is escalated to Tier 2. Leave blank until you have a verified contact.
+    tier2-coordinator-contact: ${TIER2_COORDINATOR_CONTACT:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  ai:
+    provider: ${AI_PROVIDER:mock}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
+  jwt:
+    secret: ${JWT_SECRET:change-me-to-a-long-random-string-of-at-least-32-chars}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
